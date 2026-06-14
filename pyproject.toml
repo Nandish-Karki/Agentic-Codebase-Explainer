@@ -1,0 +1,24 @@
+[project]
+name = "codebase-explainer"
+version = "0.1.0"
+description = "Agentic codebase explainer — 6 CrewAI agents that read any project and generate architecture docs + demo script"
+requires-python = ">=3.10"
+dependencies = [
+    "crewai>=1.14.0",
+    "litellm>=1.88.0",
+    "groq>=0.9.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.scripts]
+run_crew = "codebase_explainer.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codebase_explainer"]
+
+[tool.crewai]
+type = "crew"

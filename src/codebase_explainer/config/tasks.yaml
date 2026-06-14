@@ -1,0 +1,85 @@
+scan_task:
+  description: >
+    Scan the project at: {target_path}
+    1. Use list_files to get the directory structure.
+    2. Identify the project type in one line.
+    3. List the 5 most important files with one sentence each on why they matter.
+    Be concise — your total output must be under 300 words.
+  expected_output: >
+    Project type (one line), directory tree (top 2 levels only),
+    and 5 key files each with one sentence. Under 300 words total.
+  agent: scanner
+
+read_task:
+  description: >
+    Read the 5 key files from the Scanner's list using read_file.
+    For each file write exactly: file name, purpose (1 sentence),
+    main functions/classes (names only), key imports (names only).
+    Be extremely concise — 2-3 lines per file maximum.
+  expected_output: >
+    5 file entries, each with: name, purpose (1 sentence), functions/classes,
+    imports. Maximum 3 lines per file. Under 300 words total.
+  agent: reader
+  context:
+    - scan_task
+
+api_task:
+  description: >
+    Scan {target_path} for API endpoints using find_endpoints.
+    If endpoints found, return a compact table (Method | Path | File).
+    If none found, say "No API endpoints — not a web server project." in one line.
+    Do not read individual files unless absolutely necessary.
+  expected_output: >
+    Either a compact endpoint table or a single line stating no endpoints exist.
+    Under 150 words total.
+  agent: api_detector
+  context:
+    - scan_task
+
+dep_task:
+  description: >
+    Read dependency files in {target_path} using read_dependency_files.
+    List: (1) top 5 key libraries and what they do in one sentence each,
+    (2) how to run the project in one command, (3) deployment method if any.
+    Be concise — under 200 words.
+  expected_output: >
+    Top 5 libraries with one-sentence purpose, run command, deployment info.
+    Under 200 words total.
+  agent: dependency_analyst
+  context:
+    - scan_task
+
+explain_task:
+  description: >
+    Using ALL previous agents' compact summaries, write a codebase report with:
+    1. **What this project does** (2 sentences)
+    2. **Tech stack** (bullet list of key libraries)
+    3. **Architecture overview** (how pieces fit together, 3-4 sentences)
+    4. **File-functionality map** (Markdown table: File | Purpose | Importance)
+    5. **API endpoints** (table from API Detector or "none")
+    6. **How to run** (1-2 commands)
+    7. **Where to start reading** (2-3 sentences)
+    8. **Top 3 risks or improvements** (bullet list)
+  expected_output: >
+    A complete Markdown report with all 8 sections.
+    Concrete file names and function names throughout.
+  agent: explainer
+  context:
+    - scan_task
+    - read_task
+    - api_task
+    - dep_task
+
+demo_task:
+  description: >
+    Using the architecture report, write a 5-minute demo script with:
+    1. **Opening** (problem statement, 30 seconds)
+    2. **Architecture walkthrough** (what to show, what to say)
+    3. **Live demo steps** (numbered, e.g. "open X, run Y")
+    4. **3 technical highlights** to impress the audience
+    5. **3 Q&A questions** with short answers
+  expected_output: >
+    A Markdown demo script with all 5 sections, 5 minutes of speaking time.
+  agent: demo_scripter
+  context:
+    - explain_task

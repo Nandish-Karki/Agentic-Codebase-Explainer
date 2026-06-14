@@ -1,0 +1,29 @@
+# Secrets — never read these
+.env
+.env.*
+*.key
+*.pem
+secrets/
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.uv/
+
+# Build / dist
+dist/
+build/
+*.egg-info/
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# Data — potentially large, exclude unless needed
+data/raw/
+data/cache/
+
+# Git internals
+.git/
